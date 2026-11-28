@@ -15,7 +15,14 @@ async def handle_app_mentioned(
     seeds into a channel the agent just created, which starts its first turn.
     """
     channel_id = context.channel_id
+    files = event.get("files") or []
     text = event.get("text", "").replace(f"<@{context.bot_user_id}>", "").strip()
+    if not text and files:
+        text = (
+            "(attachment: "
+            + ", ".join(f.get("name") or f.get("id") or "file" for f in files)
+            + ")"
+        )
 
     session = await find_session(client, channel_id)
     if session is not None:
